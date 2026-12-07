@@ -289,6 +289,13 @@
 - [ ] CBZ browser selection, worker execution, review/descriptions, cancellation/recovery, current downloads and Viewer return remain pending at the owner's request. Keep physical/assistive and broader production launch checks open under items 44/48; release verification does not close them.
 - [ ] Observe the bounded registry-propagation retry during the next post-publish verification; inspect its final audit artifact if the cache remains stale after the wait.
 
+## DevKit converter completion — December 7, 2026
+
+- [x] Audit existing converter journeys against accepted scope, preserve current canonical models/packages, and publish the evidence matrix in [Convert Web architecture](docs/architecture/PRD_CONVERT_WEB.md#completion-evidence--december-7-2026).
+- [x] Exercise mounted source selection/settings through actual conversion, current artifact/report bindings, canonical validation and Viewer opening. Cover HTML/image settings, repeated CBZ review with source opt-out, malformed-input recovery and cancelled-read retry. Four new tests join the 114-test focused checks; real browser transport remains distinct.
+- [ ] Finish the remaining CBZ browser matrix at `/` and `/prd/`: native selection, worker/chunks, natural/reverse order, move/reset/descriptions/repeated apply, cancellation/retry, exact downloads and Viewer return; inspect desktop/tablet/narrow widths, themes and keyboard. December 7 tab creation and inventory report local browser access unavailable. Do not add more formats or editor features to substitute for this acceptance.
+- [ ] Keep real OS drop, physical-device and actual screen-reader checks separate from simulated events and viewport inspection.
+
 ## Deployed release and install checks — November 25, 2026
 
 - [x] Verify production Home shows published CLI `0.3.0`; follow public Docs to the current quickstart/CLI guide and all five npm package pages. Confirm the expected independent versions and a fresh five-package registry audit.

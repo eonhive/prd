@@ -1,5 +1,14 @@
 # BUILD STATUS
 
+## 2026-12-07
+
+### DevKit Converter Completion Review
+
+- Reviewed the accepted converter scope against current main `04d1f7d`: six Node adapters and Markdown/HTML/CBZ web conversion. Preserved the owner's existing DevKit instructions and document map; no new format, renderer, runtime dependency or package contract was introduced.
+- Added four mounted source-to-artifact journeys using real conversion and Viewer-opening code, with explicit worker-transport/Blob-URL test doubles. HTML/local-image settings, repeated CBZ order/description applies with source opt-out, malformed-CBZ recovery and same-file cancellation/retry pass; the focused five-suite total is **114 tests**, and root typecheck passes. The test harness aligns Node TextEncoder bytes with jsdom's typed-array realm; no product runtime defect was reproduced.
+- Added the requirement/evidence/remaining-acceptance matrix to `docs/architecture/PRD_CONVERT_WEB.md`. Browser tab creation failed and a fresh inventory confirmed no accessible browser. Keep native CBZ worker/review/download/Viewer-return, responsive/theme/keyboard and physical/assistive acceptance open; automated success does not establish product completion.
+- Full foundation gate passes **1,445 tests / 70 files**, workspace build, root-inclusive docs, canonical validation and aggregate example smoke. Root and isolated `/prd/` production previews each pass **31 HTTP/package checks / 10 exact JS/CSS assets**, with browser acceptance explicitly not assessed. Local evidence: ignored `examples/dist/convert-completion-2026-12-07/`.
+
 ## 2026-11-26
 
 ### Post-Publish Registry Propagation
