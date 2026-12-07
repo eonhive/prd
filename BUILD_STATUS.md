@@ -1,5 +1,20 @@
 # BUILD STATUS
 
+## 2026-12-07
+
+### DOCX And PDF CLI Verification; CBZ Browser Retry
+
+- The owner requested another CBZ browser attempt and clarified that DOCX/PDF work covers existing CLI conversion paths. Fresh browser inventory still exposes no browser and reports local access unavailable; no native CBZ acceptance was obtained.
+- Fresh built CLI conversions pass for DOCX and PDF in ZIP and PRD-envelope transport. Four real archives validate and open as fully supported through existing Viewer code: DOCX **12 nodes / one image**, PDF **14 nodes / one page-image fallback**. Reports match packaged JSON; source retention is byte-exact, explicit source opt-out removes it, title/ID overrides survive, and repeated writes leave prior archives unchanged. Malformed DOCX and both encrypted PDFs fail without output or staging residue.
+- Fresh focused adapter/lifecycle/Viewer suites pass **80 tests / four files**; the built CLI suite passes **18 tests**. No product runtime failure was reproduced. Updated stale pending-release/future-frontend claims in DOCX/PDF architecture and example docs using the verified November release record. Local CLI evidence: ignored `examples/dist/docx-pdf-cli-qa-2026-12-07/verified/`. Rendering, browser imports, OCR and a new npm audit are not claimed by these checks.
+
+### DevKit Converter Completion Review
+
+- Reviewed the accepted converter scope against current main `04d1f7d`: six Node adapters and Markdown/HTML/CBZ web conversion. Preserved the owner's existing DevKit instructions and document map; no new format, renderer, runtime dependency or package contract was introduced.
+- Added four mounted source-to-artifact journeys using real conversion and Viewer-opening code, with explicit worker-transport/Blob-URL test doubles. HTML/local-image settings, repeated CBZ order/description applies with source opt-out, malformed-CBZ recovery and same-file cancellation/retry pass; the focused five-suite total is **114 tests**, and root typecheck passes. The test harness aligns Node TextEncoder bytes with jsdom's typed-array realm; no product runtime defect was reproduced.
+- Added the requirement/evidence/remaining-acceptance matrix to `docs/architecture/PRD_CONVERT_WEB.md`. Browser tab creation failed and a fresh inventory confirmed no accessible browser. Keep native CBZ worker/review/download/Viewer-return, responsive/theme/keyboard and physical/assistive acceptance open; automated success does not establish product completion.
+- Full foundation gate passes **1,445 tests / 70 files**, workspace build, root-inclusive docs, canonical validation and aggregate example smoke. Root and isolated `/prd/` production previews each pass **31 HTTP/package checks / 10 exact JS/CSS assets**, with browser acceptance explicitly not assessed. Local evidence: ignored `examples/dist/convert-completion-2026-12-07/`.
+
 ## 2026-11-26
 
 ### Post-Publish Registry Propagation

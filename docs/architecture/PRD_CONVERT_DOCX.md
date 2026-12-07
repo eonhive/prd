@@ -1,6 +1,6 @@
 # PRD Convert — bounded DOCX body import
 
-_October 27, 2026. Implemented in the repository; pending release. Decision: PRD-045._
+_Implemented October 27, 2026. Included in the CLI 0.3.0 / converter 0.2.0 release verified November 25. CLI verification refreshed December 7, 2026. Decision: PRD-045._
 
 This increment converts a transitional WordprocessingML body into canonical `general-document` content. It reuses existing archive decoding, the optional XML parser, resource collection, semantic types, validator, packager and Viewer. It introduces no new package, renderer or manifest model.
 
@@ -11,7 +11,7 @@ prd convert ./source.docx --out ./document.prd --json
 prd validate ./document.prd --json
 ```
 
-Use the repository-built CLI until release onboarding is complete. `auto` selects `general-document`; compatible title/ID/profile options, source opt-out and both existing output transports are supported. Only adaptive conversion is implemented. The output parent must exist and the destination must be new. There is no new `prd import docx` directory command.
+Use `@eonhive/prd-cli@0.3.0` or the repository-built CLI. See the [verified release baseline](../governance/PRD_RELEASE_POLICY.md#1-current-release-baseline). `auto` selects `general-document`; compatible title/ID/profile options, source opt-out and both existing output transports are supported. Only adaptive conversion is implemented. The output parent must exist and the destination must be new. There is no new `prd import docx` directory command.
 
 Detection requires `.docx` plus a plain ZIP local-header signature. The adapter reads namespace-correct `[Content_Types].xml` and root OPC relationships to discover the main document, rather than assuming `word/document.xml`. The main relationship must identify a local transitional Word document with its expected content type. Strict OOXML, renamed macro-enabled packages and legacy/encrypted OLE Word containers are outside this subset. Recognized macro content types and `vbaProject.bin` members are rejected; this is not a malware scanner or full DOCX conformance validator.
 
@@ -68,4 +68,6 @@ Local browser acceptance completed on October 28 after browser access became ava
 - Artifacts: `examples/conversion-docx/{create-source.py,source.docx,converted.prd,quality.json,README.md}` and a minor Changeset.
 - Canon: PRD-045, package/CLI/matrix/workflow/product/roadmap/index documentation and build/next-step/handoff records.
 
-The subsequent [PDF increment](PRD_CONVERT_PDF.md) now defines and implements bounded text extraction, reading-order warnings and scan fallback. OCR, Office execution, cloud conversion, the conversion frontend and faithful/hybrid strategies remain separate work. Public release onboarding remains open.
+December 7 CLI checks regenerate the real source in both ZIP and PRD-envelope transport: 12 nodes, one unchanged image, matching CLI/package quality reports and fully supported structured opening through Viewer code. Default source retention is byte-exact; envelope conversion also checks title/ID overrides and explicit source opt-out. Repeated writes fail without changing the existing archive. A malformed Word ZIP is rejected without creating an output or leaving staging files. The adapter/PDF/Viewer integration suites pass 80 tests, and the built CLI suite passes 18 tests. Evidence is ignored under `examples/dist/docx-pdf-cli-qa-2026-12-07/verified/`. These checks do not refresh the October 28 rendered-browser evidence; browser control was unavailable on December 7.
+
+The subsequent [PDF increment](PRD_CONVERT_PDF.md) implements bounded text extraction, reading-order warnings and scan fallback. [Convert Web](PRD_CONVERT_WEB.md) supports Markdown, HTML and bounded CBZ; DOCX remains on the local Node/CLI path. OCR, Office execution, cloud conversion and faithful/hybrid strategies remain separate work. The released package baseline does not close CBZ browser or broader launch acceptance.
