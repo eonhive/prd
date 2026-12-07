@@ -1,6 +1,6 @@
 # PRD Convert — bounded PDF extraction and page fallback
 
-_October 28, 2026. Implemented in the repository; pending release. Decision: PRD-047._
+_Implemented October 28, 2026. Included in the CLI 0.3.0 / converter 0.2.0 release verified November 25. CLI verification refreshed December 7, 2026. Decision: PRD-047._
 
 This increment adds one PDF adapter to the existing converter. It maps extracted text and textless-page images to canonical `general-document` sections, then reuses resource collection, the validator, packager and existing Viewer. PDF.js is an optional import dependency; it does not become a PRD rendering engine or a browser Viewer dependency.
 
@@ -11,7 +11,7 @@ prd convert ./source.pdf --out ./document.prd --json
 prd validate ./document.prd --json
 ```
 
-Use the repository-built CLI until release onboarding is complete. PDF conversion requires Node.js 22.13+ and installed optional `pdfjs-dist@6.4.299` / working `@napi-rs/canvas@1.0.10` native support. Other adapters retain their existing requirements and do not load these libraries. Missing PDF support produces a PDF-specific error. No `import pdf` directory command, password interface or new CLI limit flags are introduced.
+Use `@eonhive/prd-cli@0.3.0` or the repository-built CLI. See the [verified release baseline](../governance/PRD_RELEASE_POLICY.md#1-current-release-baseline). PDF conversion requires Node.js 22.13+ and installed optional `pdfjs-dist@6.4.299` / working `@napi-rs/canvas@1.0.10` native support. Other adapters retain their existing requirements and do not load these libraries. Missing PDF support produces a PDF-specific error. No `import pdf` directory command, password interface or new CLI limit flags are introduced.
 
 Detection requires a `.pdf` name and a PDF 1.0–1.7 or 2.0 opening signature at byte zero. A final EOF marker is required. PDF.js then parses actual structure. It may recover malformed content with diagnostics; successful parsing is not full PDF conformance validation. All encrypted sources are refused, including sources with an empty user password. Compatible profile, title/ID, source-retention and existing ZIP/envelope options work through the shared pipeline; only adaptive conversion is supported.
 
@@ -63,4 +63,6 @@ The [real mixed PDF example](../../examples/conversion-pdf/README.md) contains a
 
 Tests cover malformed/truncated/disguised inputs, encrypted and empty-password sources, input/page/geometry/text/raster limits, oversized source images, deterministic semantics, incompatible profiles, inactive document actions and process deadline/exit/diagnostic/protocol failures. Installed-tarball checks cover the child runtime and isolated optional dependencies. The implementation follows [Mozilla's API](https://mozilla.github.io/pdf.js/api/draft/module-pdfjsLib.html) and [Node rendering example](https://github.com/mozilla/pdf.js/blob/master/examples/node/pdf2png/pdf2png.mjs), reviewed against pinned version 6.4.299.
 
-Convert Web is the next product increment after the completed adapter sequence, with real local conversion, preview, quality review and download. It needs its own browser execution/dependency policy; this Node child process is not a browser worker. OCR, faithful/hybrid page preservation, semantic layout reconstruction, Office execution, cloud conversion and public release remain separate work.
+December 7 CLI checks regenerate the real mixed source in both ZIP and PRD-envelope transport: 14 nodes, one page-image fallback, matching CLI/package quality reports and fully supported structured opening through Viewer code. Default source retention is byte-exact; envelope conversion also checks title/ID overrides and explicit source opt-out. Repeated writes fail without changing the existing archive. Password-protected and empty-password encrypted PDFs are rejected without publishing output or leaving staging files. The DOCX/PDF/Viewer integration suites pass 80 tests, and the built CLI suite passes 18 tests. Evidence is ignored under `examples/dist/docx-pdf-cli-qa-2026-12-07/verified/`. These are CLI and package-opening checks; rendered-browser acceptance was not refreshed because browser control was unavailable.
+
+[Convert Web](PRD_CONVERT_WEB.md) implements local Markdown, HTML and bounded CBZ conversion, review, downloads and Viewer handoff. PDF retains its local Node/CLI execution policy; the isolated Node child process is not a browser worker. OCR, faithful/hybrid page preservation, semantic layout reconstruction, Office execution and cloud conversion remain separate work. The released package baseline does not close CBZ browser or broader launch acceptance.

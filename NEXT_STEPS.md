@@ -291,6 +291,7 @@
 
 ## DevKit converter completion — December 7, 2026
 
+- [x] Verify the existing DOCX/PDF built CLI paths in both transports through validation and Viewer package opening; confirm actual reports, source/title/ID options, no-overwrite behavior, malformed DOCX and encrypted-PDF rejection. Fresh checks pass 80 adapter/lifecycle/Viewer tests and 18 built CLI tests. Correct the four architecture/example docs that still claimed pending release. The owner selected CLI verification, not browser import expansion.
 - [x] Audit existing converter journeys against accepted scope, preserve current canonical models/packages, and publish the evidence matrix in [Convert Web architecture](docs/architecture/PRD_CONVERT_WEB.md#completion-evidence--december-7-2026).
 - [x] Exercise mounted source selection/settings through actual conversion, current artifact/report bindings, canonical validation and Viewer opening. Cover HTML/image settings, repeated CBZ review with source opt-out, malformed-input recovery and cancelled-read retry. Four new tests join the 114-test focused checks; real browser transport remains distinct.
 - [ ] Finish the remaining CBZ browser matrix at `/` and `/prd/`: native selection, worker/chunks, natural/reverse order, move/reset/descriptions/repeated apply, cancellation/retry, exact downloads and Viewer return; inspect desktop/tablet/narrow widths, themes and keyboard. December 7 tab creation and inventory report local browser access unavailable. Do not add more formats or editor features to substitute for this acceptance.
