@@ -5,12 +5,12 @@
  * Notes: Vibe coded with Codex.
  */
 
-import { readFile } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAssetBlob } from "./assetBlob.js";
+import { createObjectUrl } from "./viewerAssetUrls.js";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 function observeBlobParts() {
   let parts: BlobPart[] = [];
@@ -87,12 +87,16 @@ describe("asset Blob snapshots", () => {
   });
 
   it("routes Viewer URL creation through the helper and retains URL ownership", async () => {
-    const source = await readFile(new URL("./App.tsx", import.meta.url), "utf8");
-    const start = source.indexOf("function createObjectUrl(");
-    const end = source.indexOf("function createAssetUrlMap(", start);
-    const creation = source.slice(start, end);
-    expect(creation).toContain("createAssetBlob(file, mimeType)");
-    expect(creation).toContain("objectUrls.push(url)");
-    expect(creation).not.toContain("toArrayBuffer");
+    const getParts = observeBlobParts();
+    const create = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:viewer-asset");
+    const bytes = new Uint8Array([99, 1, 2, 3, 88]).subarray(1, 4);
+    const owned: string[] = [];
+    expect(createObjectUrl(bytes, "image/png", owned)).toBe("blob:viewer-asset");
+    expect(owned).toEqual(["blob:viewer-asset"]);
+    expect(create).toHaveBeenCalledOnce();
+    const blob = create.mock.calls[0]![0] as Blob;
+    expect(blob.type).toBe("image/png");
+    expect(new Uint8Array(await blob.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+    expect((getParts()[0] as Uint8Array).buffer).toBe(bytes.buffer);
   });
 });

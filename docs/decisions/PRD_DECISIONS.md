@@ -1003,6 +1003,22 @@ See the [verification record](../governance/PRD_NPM_RELEASE_RUNBOOK.md#published
 
 ---
 
+## PRD-058 — Convert compares inert source with the generated PRD through the shared Viewer
+**Status:** Accepted for repository implementation, December 7, 2026; rendered-browser acceptance pending.
+
+**Decision:**
+Add a source/result comparison for completed HTML and Markdown conversions. The source pane displays the existing bounded, escaped text excerpt; it does not render original HTML/CSS, run scripts or claim original-layout fidelity. The result pane validates and reopens the exact current archive through the canonical validator and existing Viewer opener, then uses the reference `StructuredDocumentView`. Move the existing renderer and declared-asset URL helper into shared private-app modules while preserving the App export and existing rendering behavior.
+
+**Interaction and lifecycle:**
+Show both panes above 700px. At 700px and below, native Source / PRD preview buttons select one pane, initially PRD; the other pane is hidden. Both scroll regions are keyboard-focusable. Existing warning filters and fidelity facts remain visible for either pane and while Assets is expanded. The complete report download and full Viewer handoff still use the completed result. Source packaging opt-out does not erase the existing in-memory source excerpt.
+
+Preview assets come only from declared files in that archive and use existing Blob construction. Revoke preview URLs on replacement, error or unmount, ignore late openings, and never show a previous document under a new result. Loading/error states are explicit. Existing archive/source/resource budgets remain; native image decode and rendered-layout/device acceptance are separate concerns. No raw-source iframe, new renderer, dependency, format schema, report version or public-package API is added.
+
+**Evidence / follow-up:**
+Twelve mounted regressions cover both real HTML/Markdown package fixtures, exact image/download/report bytes, inert/truncated source, archive-versus-prop consistency, mobile pane changes/resizing, persistent warnings, native fragment targets, replacement/loading/error, cleanup and late results. Existing Viewer/CBZ/source-flow regressions remain green. See [Convert Web policy](../architecture/PRD_CONVERT_WEB.md#source-and-prd-comparison--december-7-2026). The owner explicitly requested this increment while retaining CBZ browser acceptance as pending. Fresh browser access is unavailable; simulated DOM/build evidence does not close either visual or CBZ acceptance.
+
+---
+
 ## Open Decisions Still Pending
 
 ### PRD-P001 — Minimal valid package structure
