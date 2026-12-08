@@ -2,6 +2,13 @@
 
 ## 2026-12-07
 
+### HTML/Markdown Source And PRD Comparison
+
+- Implemented the owner's requested split preview while explicitly keeping CBZ browser acceptance pending. Above 700px, escaped source text and the actual PRD appear side by side; at 700px and below, Source/PRD buttons select one pane. Warning filters and fidelity facts remain visible for either pane and during resource review. Source retention, package/report downloads and full Viewer handoff retain their contracts.
+- Moved the existing structured renderer and asset URL helper into shared private-app modules with identical function bodies; retained the App export and Resume node rendering. The inline preview validates/reopens the exact current archive, uses only declared local Blob resources, releases URLs on replacement/error/unmount and ignores late results. Source HTML is never executed or embedded as a live document. Record PRD-058 and update Convert policy/backlog/handoff; no new dependency, public API, manifest or report version.
+- **65 focused tests / five files** pass, including 12 new mounted comparison cases; root typecheck and production build pass. Existing Viewer/CBZ interactions remain regression protection. Browser inventory still returns unavailable, so visual, native-download/image-decode and actual keyboard acceptance remain open alongside the separately deferred CBZ checks.
+- Full foundation gate passes **1,457 tests / 71 files**, workspace build, root-inclusive docs, canonical validation and aggregate example smoke. The older asset Blob source-string test now checks the moved helper at runtime, retaining byte-range/MIME/URL-ownership coverage. Final root and isolated `/prd/` builds each pass **31 HTTP/package checks / 10 exact assets**. Evidence is ignored under `examples/dist/convert-split-preview-qa/`; HTTP and simulated DOM checks do not establish rendered acceptance.
+
 ### DOCX And PDF CLI Verification; CBZ Browser Retry
 
 - The owner requested another CBZ browser attempt and clarified that DOCX/PDF work covers existing CLI conversion paths. Fresh browser inventory still exposes no browser and reports local access unavailable; no native CBZ acceptance was obtained.

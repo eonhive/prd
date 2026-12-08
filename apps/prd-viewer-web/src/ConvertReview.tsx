@@ -9,6 +9,7 @@ import type { ComicReviewDraft, WebConversion } from "./convertJob.js";
 import { PrdBrandMark, ViewerIcon } from "./viewerChrome.js";
 import { ComicPageReview } from "./ComicPageReview.js";
 import { ConversionDiagnostics } from "./ConversionDiagnostics.js";
+import { ConvertComparison } from "./ConvertComparison.js";
 
 function useDownload(
   bytes: Uint8Array | undefined,
@@ -53,6 +54,9 @@ export function ConvertReview({
   const id = useId();
   const report = completed?.result.report;
   const comicArchive = report?.sourceFormat === "cbz";
+  const comparison =
+    (report?.sourceFormat === "html" || report?.sourceFormat === "markdown") &&
+    completed?.result.document.profile === "general-document";
   const reportBytes = useMemo(
     () =>
       report
@@ -135,6 +139,7 @@ export function ConvertReview({
               </div>
             </dl>
           </div>
+          {comparison && <ConvertComparison completed={completed} />}
           {comicArchive && completed.result.document.profile === "comic" && (
             <ComicPageReview
               document={completed.result.document}
@@ -157,9 +162,18 @@ export function ConvertReview({
               <div
                 className="convert-review-views"
                 role="group"
-                aria-label="Review views"
+                aria-label={comparison ? "Resource review" : "Review views"}
               >
-                {(["quality", "assets", "source"] as const).map((item) => (
+                {comparison ? (
+                  <button
+                    type="button"
+                    aria-expanded={view === "assets"}
+                    aria-controls={`${id}-assets`}
+                    onClick={() => setView(view === "assets" ? "quality" : "assets")}
+                  >
+                    Assets
+                  </button>
+                ) : (["quality", "assets", "source"] as const).map((item) => (
                   <button
                     key={item}
                     type="button"
@@ -177,7 +191,7 @@ export function ConvertReview({
               </div>
               <div
                 id={`${id}-quality`}
-                hidden={view !== "quality"}
+                hidden={!comparison && view !== "quality"}
                 className="convert-review-panel"
               >
                 <div className="convert-quality-facts">
@@ -227,7 +241,7 @@ export function ConvertReview({
                   </p>
                 )}
               </div>
-              <div
+              {!comparison && <div
                 id={`${id}-source`}
                 hidden={view !== "source"}
                 className="convert-review-panel"
@@ -256,7 +270,7 @@ export function ConvertReview({
                     <pre>{completed.sourcePreview}</pre>
                   </>
                 )}
-              </div>
+              </div>}
             </div>
             <aside className="convert-download-panel" aria-label="Use your PRD">
               <span className="convert-preview-icon">
