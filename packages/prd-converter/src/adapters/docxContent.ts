@@ -4,7 +4,7 @@
  * Author: Stan Nesi | Created: 2026-10-27 | Updated: 2026-10-27
  * Notes: Vibe coded with Codex.
  */
-import { posix } from "node:path";
+import { archiveImageExtension } from "./imageSequenceShared.js";
 import type { PrdGeneralDocumentNode, PrdGeneralDocumentListNode, PrdGeneralDocumentLinksNode } from "@eonhive/prd-types";
 import type { ImportContext } from "../contracts.js";
 import { DocxPackage, REL_NS, WORD_NS, type DocxWarn } from "./docxPackage.js";
@@ -161,7 +161,7 @@ export class DocxContent {
     const id = blips.length === 1 ? xmlAttribute(blips[0], "embed", REL_NS) : undefined;
     const relation = id ? this.pkg.relationships.get(id) : undefined;
     const path = relation?.path;
-    const type = path ? RASTER_TYPES.get(posix.extname(path).toLowerCase()) : undefined;
+    const type = path ? RASTER_TYPES.get(archiveImageExtension(path)) : undefined;
     if (relation?.type !== `${REL_NS}/image` || !path || !this.pkg.files[path] ||
       !type || type !== this.pkg.contentType(path)) {
       if (alt) this.emit({ type: "paragraph", text: alt });

@@ -9,6 +9,7 @@ import {
   getImageSelectionError,
   getSourceSelectionError,
   isCbzFilename,
+  isDocxFilename,
 } from "./convertJob.js";
 import { ViewerIcon } from "./viewerChrome.js";
 
@@ -39,6 +40,7 @@ export function ConvertUpload({
   const imageBrowseButton = useRef<HTMLButtonElement>(null);
   const [dragActive, setDragActive] = useState(false);
   const comicArchive = source !== undefined && isCbzFilename(source.name);
+  const wordArchive = source !== undefined && isDocxFilename(source.name);
   function chooseSource(files: File[]): void {
     if (busy || files.length === 0) return;
     const error = getSourceSelectionError(files);
@@ -107,7 +109,7 @@ export function ConvertUpload({
           </svg>
         </span>
         <h3>Drop your document here</h3>
-        <p>HTML, Markdown or CBZ · Up to 4 MiB</p>
+        <p>HTML, Markdown, DOCX or CBZ · Up to 4 MiB</p>
         <button
           className="primary-button"
           ref={browseButton}
@@ -124,7 +126,7 @@ export function ConvertUpload({
           ref={sourceInput}
           type="file"
           hidden
-          accept=".md,.markdown,.html,.htm,.cbz"
+          accept=".md,.markdown,.html,.htm,.docx,.cbz"
           aria-label="Source document"
           disabled={busy}
           onChange={(event) => {
@@ -143,6 +145,8 @@ export function ConvertUpload({
             <small>
               {comicArchive
                 ? "CBZ comic archive"
+                : wordArchive
+                ? "Word DOCX document"
                 : /\.html?$/iu.test(source.name)
                 ? "HTML document"
                 : "Markdown document"}{" "}
@@ -163,11 +167,11 @@ export function ConvertUpload({
           </button>
         </div>
       )}
-      {comicArchive ? (
+      {comicArchive || wordArchive ? (
         <p className="convert-hint">
-          Pages come from this archive. Up to 128 entries including metadata, 8
-          MiB per expanded member and 24 MiB total. Page order and generated
-          descriptions need review.
+          {wordArchive
+            ? "Embedded images come from this Word file. Up to 128 entries, 8 MiB per expanded member and 24 MiB total. Word layout and unsupported content are reported in warnings."
+            : "Pages come from this archive. Up to 128 entries including metadata, 8 MiB per expanded member and 24 MiB total. Page order and generated descriptions need review."}
         </p>
       ) : (
         <>

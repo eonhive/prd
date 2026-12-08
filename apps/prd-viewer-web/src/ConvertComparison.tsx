@@ -46,6 +46,7 @@ export function ConvertComparison({ completed }: { completed: WebConversion }) {
   const preview = prepared?.archive === archive ? prepared : undefined;
   const source = completed.sourcePreview.slice(0, MAX_SOURCE_PREVIEW);
   const truncated = completed.previewTruncated || source.length < completed.sourcePreview.length;
+  const wordSource = completed.result.report.sourceFormat === "docx";
 
   useEffect(() => {
     let active = true;
@@ -94,9 +95,9 @@ export function ConvertComparison({ completed }: { completed: WebConversion }) {
         <section id={`${id}-source`} className="convert-comparison-pane" hidden={narrow && pane !== "source"}
           aria-labelledby={`${id}-source-title`}>
           <header>
-            <h4 id={`${id}-source-title`}>Original {completed.result.report.sourceFormat === "html" ? "HTML" : "Markdown"} source</h4>
-            <p>{completed.sourceName} · Text only; markup and scripts are not executed.</p>
-            {truncated && <p>Showing the first 64 Ki characters. The full source was converted.</p>}
+            <h4 id={`${id}-source-title`}>{wordSource ? "Extracted Word source text" : `Original ${completed.result.report.sourceFormat === "html" ? "HTML" : "Markdown"} source`}</h4>
+            <p>{completed.sourceName} · {wordSource ? "Supported body text only. Word page layout is not shown; check warnings for omissions." : "Text only; markup and scripts are not executed."}</p>
+            {truncated && <p>Showing the first 64 Ki characters. The full {wordSource ? "supported Word body" : "source"} was converted.</p>}
           </header>
           <pre className="convert-comparison-source" tabIndex={0} aria-label="Original source text">{source}</pre>
         </section>

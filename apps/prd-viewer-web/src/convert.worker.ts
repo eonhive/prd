@@ -4,7 +4,8 @@
  * Author: Stan Nesi | Created: 2026-10-28 | Updated: 2026-10-28
  * Notes: Vibe coded with Codex.
  */
-import { convertInBrowser, type BrowserConvertOptions } from "@eonhive/prd-converter/browser";
+import type { BrowserConvertOptions } from "@eonhive/prd-converter/browser";
+import { convertWorkerRequest } from "./convertWorkerRequest.js";
 
 const scope = globalThis as unknown as {
   onmessage: (event: MessageEvent<BrowserConvertOptions>) => void;
@@ -12,8 +13,8 @@ const scope = globalThis as unknown as {
 };
 scope.onmessage = async ({ data }) => {
   try {
-    const result = await convertInBrowser(data);
-    scope.postMessage({ result }, [result.archive.buffer as ArrayBuffer]);
+    const response = await convertWorkerRequest(data);
+    scope.postMessage(response, [response.result.archive.buffer as ArrayBuffer]);
   } catch (error) {
     scope.postMessage({ error: error instanceof Error ? error.message : "Conversion failed." });
   }

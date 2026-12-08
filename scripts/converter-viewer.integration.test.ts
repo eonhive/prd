@@ -24,6 +24,23 @@ function expectSameFiles(left: Record<string, Uint8Array>, right: Record<string,
 }
 
 describe("converted source in the existing Viewer", () => {
+  it.each(["zip", "prd"] as const)("opens browser-entry DOCX in the existing %s Viewer path", async container => {
+    const converted = await convertInBrowser({
+      source: { name: "source.docx", bytes: new Uint8Array(await readFile(resolve("examples/conversion-docx/source.docx"))) },
+      container
+    });
+    const files = readPrdArchive(converted.archive);
+    expectSameFiles(files, readPrdArchive(new Uint8Array(await readFile(resolve("examples/conversion-web/docx/converted.prd")))));
+    expect(converted.report).toEqual(JSON.parse(await readFile(resolve("examples/conversion-web/docx/quality.json"), "utf8")));
+    expect(validatePackageFiles(files).valid).toBe(true);
+    const { opened } = await openViewerPackage(files);
+    expect(opened?.supportState).toBe("fully-supported");
+    expect(opened?.entryDocument).toEqual(converted.document);
+    expect(opened?.entryDocument?.children.filter(node => node.type === "list").map(node => node.items.length)).toEqual([2, 2]);
+    expect(opened?.entryDocument?.children.some(node => node.type === "table")).toBe(true);
+    expect(inferViewerRenderMode({ opened, entryDocument: opened?.entryDocument })).toBe("structured-json-rendered");
+  });
+
   it.each(["zip", "prd"] as const)("opens supplied comic descriptions in the existing %s Viewer path", async container => {
     const review = JSON.parse(await readFile(resolve("examples/conversion-web/comic-descriptions/review.json"), "utf8"));
     const converted = await convertInBrowser({

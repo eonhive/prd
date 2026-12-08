@@ -375,13 +375,14 @@ export async function runReleaseSmoke() {
     ].join("\n"));
     await writeAndRunNodeCheck(cliProjectDir, "check-browser-converter.mjs", [
       'import { readFile } from "node:fs/promises";',
-      'import { convertInBrowser, convertMarkdownInBrowser } from "@eonhive/prd-converter/browser";',
+      'import { convertInBrowser, convertMarkdownInBrowser, previewDocxSource } from "@eonhive/prd-converter/browser";',
       'import { packPackageFiles } from "@eonhive/prd-packager/browser";',
       'import { readPrdArchive } from "@eonhive/prd-validator/container";',
       `const source = { name: "source.md", bytes: new Uint8Array(await readFile(${JSON.stringify(resolve(repoRoot, "examples/conversion-markdown/source.md"))})) };`,
       `const image = { name: "flow.png", bytes: new Uint8Array(await readFile(${JSON.stringify(resolve(repoRoot, "examples/conversion-markdown/flow.png"))})) };`,
       `const html = { name: "source.html", bytes: new Uint8Array(await readFile(${JSON.stringify(resolve(repoRoot, "examples/conversion-html/source.html"))})) };`,
       `const cbz = { name: "sample-comic.cbz", bytes: new Uint8Array(await readFile(${JSON.stringify(resolve(repoRoot, "examples/conversion-cbz/sample-comic.cbz"))})) };`,
+      `const word = { name: "source.docx", bytes: new Uint8Array(await readFile(${JSON.stringify(resolve(repoRoot, "examples/conversion-docx/source.docx"))})) };`,
       'globalThis.Buffer = undefined;',
       'const result = await convertMarkdownInBrowser({ source, resources: [image] });',
       'if (result.report.nodeCount !== 8 || result.report.resourceCount !== 1) throw new Error("Browser converter export failed.");',
@@ -391,6 +392,9 @@ export async function runReleaseSmoke() {
       'if (htmlResult.report.sourceFormat !== "html" || htmlResult.report.nodeCount !== 11) throw new Error("Browser HTML export failed.");',
       'const comic = await convertInBrowser({ source: cbz, comicPageOrder: "reverse" });',
       'if (comic.document.profile !== "comic" || comic.document.panels[0].id !== "page-3" || comic.report.resourceCount !== 3) throw new Error("Buffer-free browser CBZ export failed.");',
+      'const wordResult = await convertInBrowser({ source: word, preserveSource: false });',
+      'const wordPreview = await previewDocxSource({ source: word });',
+      'if (wordResult.report.sourceFormat !== "docx" || wordResult.report.nodeCount !== 12 || wordResult.report.resourceCount !== 1 || wordPreview.text.length < 100 || wordPreview.truncated || readPrdArchive(wordResult.archive)["attachments/source.docx"]) throw new Error("Buffer-free browser DOCX conversion or source preview failed.");',
       'const reviewed = await convertInBrowser({ source: cbz, comicPageIds: ["page-2", "page-3", "page-1"] });',
       'if (reviewed.document.profile !== "comic" || reviewed.document.panels[0].id !== "page-2" || !reviewed.report.warnings.some(issue => issue.code === "comic-page-order-reviewed")) throw new Error("Buffer-free comic review failed.");',
       'const described = await convertInBrowser({ source: cbz, comicPageIds: ["page-2", "page-3", "page-1"], comicPageDescriptions: [{ pageId: "page-1", text: "An explicitly supplied description." }] });',
@@ -465,6 +469,8 @@ export async function runReleaseSmoke() {
     await rename(join(cliProjectDir, "node_modules/saxes"), join(cliProjectDir, "node_modules/.saxes-disabled"));
     await writeAndRunNodeCheck(cliProjectDir, "check-converter-without-xml.mjs", [
       'import { convertDocument } from "@eonhive/prd-converter";',
+      'import { convertInBrowser, previewDocxSource } from "@eonhive/prd-converter/browser";',
+      'import { readFile } from "node:fs/promises";',
       `await convertDocument({ sourcePath: ${JSON.stringify(resolve(repoRoot, "examples/conversion-markdown/source.md"))} });`,
       `await convertDocument({ sourcePath: ${JSON.stringify(resolve(repoRoot, "examples/conversion-cbz/sample-comic.cbz"))} });`,
       `await convertDocument({ sourcePath: ${JSON.stringify(resolve(repoRoot, "examples/conversion-html/source.html"))} });`,
@@ -476,7 +482,13 @@ export async function runReleaseSmoke() {
       'failedAsExpected = false;',
       `try { await convertDocument({ sourcePath: ${JSON.stringify(resolve(repoRoot, "examples/conversion-docx/source.docx"))} }); }`,
       'catch (error) { failedAsExpected = error.message.includes("DOCX conversion requires the optional saxes dependency"); }',
-      'if (!failedAsExpected) throw new Error("Missing XML parser did not produce the expected DOCX diagnostic.");'
+      'if (!failedAsExpected) throw new Error("Missing XML parser did not produce the expected DOCX diagnostic.");',
+      `const word = { name: "source.docx", bytes: new Uint8Array(await readFile(${JSON.stringify(resolve(repoRoot, "examples/conversion-docx/source.docx"))})) };`,
+      'for (const run of [() => convertInBrowser({ source: word }), () => previewDocxSource({ source: word })]) {',
+      '  failedAsExpected = false;',
+      '  try { await run(); } catch (error) { failedAsExpected = error.message.includes("DOCX conversion requires the optional saxes dependency"); }',
+      '  if (!failedAsExpected) throw new Error("Browser Word import must fail clearly without its optional XML parser.");',
+      '}'
     ].join("\n"));
     await rename(join(cliProjectDir, "node_modules/.saxes-disabled"), join(cliProjectDir, "node_modules/saxes"));
     // Simulate an installation without optional dependencies using only this disposable project.

@@ -18,6 +18,7 @@ import { ConvertWeb } from "./ConvertWeb.js";
 import * as jobs from "./convertJob.js";
 import type { ConversionWorker, WebConversion } from "./convertJob.js";
 import { openViewerPackage } from "./viewerPackageVerification.js";
+import { convertWorkerRequest } from "./convertWorkerRequest.js";
 
 let host: HTMLDivElement;
 let root: Root;
@@ -31,8 +32,8 @@ function convertingWorker(): ConversionWorker {
     onmessage: null, onerror: null, onmessageerror: null,
     terminate() {},
     postMessage(message) {
-      void convertInBrowser(message as BrowserConvertOptions).then(
-        result => worker.onmessage?.({ data: { result } } as MessageEvent),
+      void convertWorkerRequest(message as BrowserConvertOptions).then(
+        response => worker.onmessage?.({ data: response } as MessageEvent),
         error => worker.onmessage?.({ data: { error: error.message } } as MessageEvent)
       );
     }
@@ -168,6 +169,42 @@ function comicSource(): NodeFile {
 }
 
 describe("selected source to converted artifact", () => {
+  it("converts selected DOCX with embedded images, split source preview and persistent warnings", async () => {
+    await choose("Supporting images", [new NodeFile(["unused"], "unused.png")]);
+    await choose("Source document", [new NodeFile([readFileSync("examples/conversion-docx/source.docx")], "source.docx")]);
+    expect(host.querySelector("input[aria-label='Supporting images']")).toBeNull();
+    expect(host.textContent).toContain("Word DOCX document");
+    expect(host.textContent).toContain("Embedded images come from this Word file");
+    await click(element("input[type='checkbox']"));
+    const output = await run("Convert to PRD");
+    expect(output.result.report.sourceFormat).toBe("docx");
+    expect(output.result.report.sourcePreserved).toBe(false);
+    expect(host.textContent).toContain("Extracted Word source text");
+    expect(element("pre").textContent).toBe(output.sourcePreview);
+    expect(element(".structured-document-title").textContent).toBe(output.result.document.title);
+    expect(element<HTMLImageElement>(".structured-document img").src).toMatch(/^blob:/);
+    await click(button("Assets"));
+    expect(element(".convert-diagnostics").closest("[hidden]")).toBeNull();
+    expect(host.textContent).toContain("docx-subset");
+    await downloadedResult();
+  });
+
+  it("recovers from malformed DOCX and keeps PDF outside browser selection", async () => {
+    await choose("Source document", [new NodeFile(["not a Word archive"], "source.docx")]);
+    await act(async () => {
+      button("Convert to PRD").click();
+      await expect(jobsFinished.at(-1)).rejects.toThrow();
+    });
+    expect(host.querySelector("a[download]")).toBeNull();
+    expect(element("[role='alert']").textContent).toBeTruthy();
+    await choose("Source document", [new NodeFile([readFileSync("examples/conversion-docx/source.docx")], "source.docx")]);
+    await run("Convert to PRD");
+    await downloadedResult();
+    await choose("Source document", [new NodeFile(["PDF"], "source.pdf")]);
+    expect(element("[role='alert']").textContent).toContain("PDF and other formats currently use the CLI");
+    expect(button("Convert to PRD").disabled).toBe(true);
+  });
+
   it("converts selected HTML and its image, honors options and hands the exact archive to Viewer", async () => {
     await choose("Source document", [new NodeFile([
       '<h1>Selected article</h1><p>Readable text.</p><img src="flow.png" alt="Flow"><script>unsafe()</script>'

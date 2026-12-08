@@ -4,7 +4,7 @@
  * Author: Stan Nesi | Created: 2026-10-27 | Updated: 2026-10-27
  * Notes: Vibe coded with Codex.
  */
-import { posix } from "node:path";
+import { archiveImageExtension } from "./imageSequenceShared.js";
 import { parseXml, xmlAttribute, xmlChildren, xmlText, type XmlBudget, type XmlElement } from "./xml.js";
 
 export const WORD_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -66,7 +66,7 @@ export class DocxPackage {
   }
 
   contentType(path: string): string | undefined {
-    return this.overrides.get(path) ?? this.defaults.get(posix.extname(path).slice(1).toLowerCase());
+    return this.overrides.get(path) ?? this.defaults.get(archiveImageExtension(path).slice(1));
   }
 
   private async readContentTypes(): Promise<void> {
@@ -90,7 +90,9 @@ export class DocxPackage {
   }
 
   private async readRelationships(part: string, required = false): Promise<Map<string, DocxRelationship>> {
-    const path = part ? posix.join(posix.dirname(part), "_rels", `${posix.basename(part)}.rels`) : "_rels/.rels";
+    // Part names are already normalized archive paths, independent of the host filesystem.
+    const slash = part.lastIndexOf("/");
+    const path = part ? `${part.slice(0, slash + 1)}_rels/${part.slice(slash + 1)}.rels` : "_rels/.rels";
     if (!this.files[path] && !required) return new Map();
     const root = await this.xml(path, "Relationships", PACKAGE_REL_NS);
     const relationships = new Map<string, DocxRelationship>();
