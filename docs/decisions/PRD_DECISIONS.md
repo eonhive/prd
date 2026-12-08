@@ -1019,6 +1019,19 @@ Twelve mounted regressions cover both real HTML/Markdown package fixtures, exact
 
 ---
 
+## PRD-059 — Browser DOCX reuses bounded Word conversion and the shared comparison
+**Status:** Accepted for repository implementation, December 7, 2026; native browser acceptance and package release pending.
+
+**Decision:**
+Enable DOCX in the existing Convert worker and generic browser converter by removing only the existing Word adapter's host-path dependency. Preserve Node output, canonical schemas, validation, packaging and report contracts. Keep `saxes` lazy and optional in the converter; declare it in the web application. DOCX supplies its own embedded images and rejects separate resources. PDF remains CLI-only; CBZ browser checks remain pending by explicit owner direction.
+
+Use the existing archive/XML/Word text reader for a bounded extracted-body source excerpt, exposed as additive `previewDocxSource({ source, limits? }) -> { text, truncated }`. It shares browser ceilings and snapshots bytes before asynchronous parsing. Conversion and this second bounded read share the existing 20-second worker deadline. The source pane is escaped text up to 64 Ki UTF-16 code units, labelled without Word page-layout fidelity; the result pane uses the current archive and shared Viewer renderer. Existing mobile pane selection and persistent warnings apply. Original-source attachment retention remains independent and is not a redaction guarantee.
+
+**Consequences / evidence:**
+No Word runtime, second semantic model, new rendering engine or PDF/native dependency is added. Unsupported Word constructs retain existing warnings/source policy. Both transports, Node parity, hostile ZIP/XML, source-selection recovery, exact artifacts, mobile comparison and Viewer opening have automated coverage. Installed-package checks separately exercise Buffer-free loading and missing XML dependencies; native browser interaction is a distinct acceptance gate. The additive browser API requires a minor Changeset and the normal reviewed release. See [DOCX browser policy](../architecture/PRD_CONVERT_DOCX.md#browser-docx-increment--december-7-2026).
+
+---
+
 ## Open Decisions Still Pending
 
 ### PRD-P001 — Minimal valid package structure

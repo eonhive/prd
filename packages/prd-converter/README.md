@@ -1,6 +1,6 @@
 # @eonhive/prd-converter
 
-PRD Convert's Node.js foundation and explicit browser entry for Markdown, HTML and bounded CBZ comics. Reuses `prd-types`, `prd-validator` and `prd-packager`. Version `0.2.0` is published on npm `latest`, verified November 25, 2026. Install it with `npm install @eonhive/prd-converter@0.2.0`. See the [release/provenance verification](../../docs/governance/PRD_RELEASE_POLICY.md#1-current-release-baseline). Publishing the library does not close the web workspace's pending CBZ browser acceptance.
+PRD Convert's Node.js foundation and explicit browser entry for Markdown, HTML and bounded CBZ comics, with repository support for DOCX pending the next reviewed release. Reuses `prd-types`, `prd-validator` and `prd-packager`. Version `0.2.0` is published on npm `latest`, verified November 25, 2026. Install it with `npm install @eonhive/prd-converter@0.2.0`. See the [release/provenance verification](../../docs/governance/PRD_RELEASE_POLICY.md#1-current-release-baseline). Publishing the library does not close the web workspace's pending CBZ browser acceptance.
 
 ```ts
 import { convertFileToPrd } from "@eonhive/prd-converter";
@@ -98,3 +98,17 @@ Node/browser settings accept `comicPageDescriptions: [{ pageId: "page-1", text: 
 The result uses existing canonical panel `alt`, preserving IDs/images/source and existing validation/packaging. Literal markup/URLs stay plain text and are never executed/fetched. Quality v1 records supplied counts and remaining filename-derived descriptions, with accuracy/completeness unassessed. Defaults, CLI flags and format contracts remain unchanged.
 
 The web list now supports **Apply review** for order and descriptions. Applied descriptions carry forward through order-only changes; unapplied drafts remain in the local result context across Viewer return and are not exported. Reload or changing source/conversion settings ends the session; package source opt-out is separate. See [description/draft policy](../../docs/architecture/PRD_CONVERT_COMIC_DESCRIPTIONS.md) and [actual described output](../../examples/conversion-web/comic-descriptions/README.md). Full live acceptance remains pending after browser access stopped during the native-source check.
+
+## Browser DOCX (repository increment; next release)
+
+`convertInBrowser` also accepts bounded ZIP `.docx` sources through the existing Word adapter. The currently published `0.2.0` artifact does not yet include this addition. Ship the lazy DOCX/`saxes` chunks, with optional XML parsing installed. `convertMarkdownInBrowser` remains Markdown-only. DOCX images come from its archive; supplying separate `resources` fails. PDF and EPUB remain Node/CLI-only.
+
+```ts
+import { convertInBrowser, previewDocxSource } from "@eonhive/prd-converter/browser";
+
+const source = { name: "source.docx", bytes: selectedBytes };
+const result = await convertInBrowser({ source, preserveSource: false });
+const excerpt = await previewDocxSource({ source }); // { text, truncated }
+```
+
+`previewDocxSource({ source, limits? })` snapshots source bytes before awaiting the lazy parser, enforces the same browser archive/XML limits, and returns supported Word body text capped at 64 Ki UTF-16 code units. It does not render Word page layout or convert unsupported parts. The web worker performs conversion and excerpt extraction under its existing combined deadline; warnings remain visible with the shared PRD split preview and mobile pane toggle. Source retention is independent of this local excerpt and still defaults to retaining the complete opaque Word archive. See [DOCX browser policy](../../docs/architecture/PRD_CONVERT_DOCX.md#browser-docx-increment--december-7-2026) and [the generated example](../../examples/conversion-web/docx/README.md).

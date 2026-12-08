@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   isCbzFilename,
+  isDocxFilename,
   startConversionJob,
   startComicReviewJob,
   type ComicReviewDraft,
@@ -122,7 +123,7 @@ export function ConvertWeb({
           <div>
             <p className="convert-kicker">PRD CONVERT</p>
             <h1>Convert documents to PRD.</h1>
-            <p>Bring HTML, Markdown and CBZ comics into portable reading.</p>
+            <p>Bring HTML, Markdown, Word DOCX and CBZ comics into portable reading.</p>
           </div>
         </div>
         <span className="convert-local">
@@ -154,7 +155,7 @@ export function ConvertWeb({
             setSource(file);
             setProfile("auto");
             setComicPageOrder("natural");
-            if (file && isCbzFilename(file.name)) setImages([]);
+            if (file && (isCbzFilename(file.name) || isDocxFilename(file.name))) setImages([]);
           }}
           onImages={(files) => {
             invalidate();
@@ -303,8 +304,8 @@ export function ConvertWeb({
         }}
       />
       <p className="convert-scope-note">
-        Browser support: HTML, Markdown and bounded CBZ comics. EPUB, DOCX and
-        PDF use the local CLI.
+        Browser support: HTML, Markdown, DOCX and bounded CBZ comics. EPUB and
+        PDF use the local CLI. Legacy .doc files are unsupported.
       </p>
     </main>
   );

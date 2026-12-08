@@ -25,6 +25,23 @@ export interface BrowserConvertOptions extends ConversionSettings {
   limits?: Partial<ConversionLimits>;
 }
 
+function browserLimits(overrides?: Partial<ConversionLimits>): ConversionLimits {
+  const limits = resolveConversionLimits(overrides);
+  for (const key of Object.keys(limits) as Array<keyof ConversionLimits>) {
+    if (limits[key] > DEFAULT_CONVERSION_LIMITS[key]) throw new Error("Browser conversion limits may only be tightened.");
+  }
+  return limits;
+}
+
+/** Extract supported Word body text, not original page layout, for a local source pane. */
+export async function previewDocxSource(options: Pick<BrowserConvertOptions, "source" | "limits">): Promise<{ text: string; truncated: boolean }> {
+  const limits = browserLimits(options.limits);
+  const source = sourceSnapshot(options.source, limits.maxInputBytes);
+  const { docxAdapter, readDocxSourceText } = await import("./adapters/docx.js");
+  if (!await docxAdapter.detect(source)) throw new Error("Choose a plain ZIP .docx Word source for text preview.");
+  return readDocxSourceText(source, limits);
+}
+
 function safePath(name: string): string {
   if (!name || name.length > 1024 || /[\\:\u0000-\u001f\u007f?#]/u.test(name) || name.startsWith("/")) throw new Error("Only selected relative resource paths are supported.");
   const parts = name.split("/");
@@ -35,6 +52,11 @@ function safePath(name: string): string {
 function snapshot(input: ImportSource, limit: number): ImportSource {
   if (!(input.bytes instanceof Uint8Array) || input.bytes.byteLength > limit) throw new Error("Selected file exceeds its conversion byte limit.");
   return { name: input.name, bytes: new Uint8Array(input.bytes) };
+}
+
+function sourceSnapshot(input: ImportSource, limit: number): ImportSource {
+  if (!input.name || input.name.length > 255 || /[\\/\u0000-\u001f\u007f]/u.test(input.name)) throw new Error("Source must have a plain filename of at most 255 characters.");
+  return snapshot(input, limit);
 }
 
 /** Retains the original Markdown-only browser API and detection behavior. */
@@ -49,16 +71,12 @@ export function convertInBrowser(options: BrowserConvertOptions): Promise<Conver
 
 async function convertSelectedSource(options: BrowserConvertOptions, allowAdditionalFormats: boolean): Promise<ConversionResult> {
   if (options.strategy !== undefined && options.strategy !== "adaptive") throw new Error("Only adaptive conversion is implemented.");
-  const limits = resolveConversionLimits(options.limits);
+  const limits = browserLimits(options.limits);
   const settings = { ...options,
     comicPageIds: snapshotComicPageIds(options.comicPageIds, limits.maxNodes),
     comicPageDescriptions: snapshotComicPageDescriptions(options.comicPageDescriptions, limits.maxNodes)
   };
-  for (const key of Object.keys(limits) as Array<keyof ConversionLimits>) {
-    if (limits[key] > DEFAULT_CONVERSION_LIMITS[key]) throw new Error("Browser conversion limits may only be tightened.");
-  }
-  if (!options.source.name || options.source.name.length > 255 || /[\\/\u0000-\u001f\u007f]/u.test(options.source.name)) throw new Error("Source must have a plain filename of at most 255 characters.");
-  const source = snapshot(options.source, limits.maxInputBytes);
+  const source = sourceSnapshot(options.source, limits.maxInputBytes);
   const supplied = options.resources ?? [];
   if (supplied.length > limits.maxResources) throw new Error("Selected resource count exceeds the conversion limit.");
   const selected = new Map<string, ImportSource>();
@@ -105,9 +123,12 @@ async function convertSelectedSource(options: BrowserConvertOptions, allowAdditi
     registry.register((await import("./adapters/html.js")).htmlAdapter);
   } else if (allowAdditionalFormats && /\.cbz$/iu.test(source.name)) {
     registry.register((await import("./adapters/cbz.js")).cbzAdapter);
+  } else if (allowAdditionalFormats && /\.docx$/iu.test(source.name)) {
+    registry.register((await import("./adapters/docx.js")).docxAdapter);
   }
   const adapter = await registry.detect(source);
   if (adapter.id === "cbz" && selected.size > 0) throw new Error("CBZ pages are read from the archive; do not select supporting images.");
+  if (adapter.id === "docx" && selected.size > 0) throw new Error("DOCX images are read from the Word archive; do not select supporting images.");
   const extracted = await adapter.import(source, {
     limits,
     async collectImage(reference, bytes) {

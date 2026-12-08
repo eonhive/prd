@@ -38,10 +38,14 @@ export function isCbzFilename(name: string): boolean {
   return /\.cbz$/iu.test(name);
 }
 
+export function isDocxFilename(name: string): boolean {
+  return /\.docx$/iu.test(name);
+}
+
 export function getSourceSelectionError(files: readonly File[]): string | undefined {
   if (files.length !== 1) return "Choose one source document at a time.";
   const source = files[0]!;
-  if (!/\.(?:md|markdown|html?|cbz)$/iu.test(source.name)) return "Choose a Markdown, HTML or CBZ source (.md, .markdown, .html, .htm or .cbz). Other formats currently use the CLI.";
+  if (!/\.(?:md|markdown|html?|cbz|docx)$/iu.test(source.name)) return "Choose a Markdown, HTML, DOCX or CBZ source (.md, .markdown, .html, .htm, .docx or .cbz). PDF and other formats currently use the CLI.";
   if (source.size > DEFAULT_CONVERSION_LIMITS.maxInputBytes) return "Source exceeds the 4 MiB browser limit.";
   return undefined;
 }
@@ -84,7 +88,9 @@ export function startConversionJob(
         // Snapshot the bounded selection before any await so later edits cannot bypass its checks.
         const selectedImages = [...images];
         const comicArchive = isCbzFilename(source.name);
+        const wordArchive = isDocxFilename(source.name);
         if (comicArchive && selectedImages.length > 0) throw new Error("CBZ pages are read from the archive; do not select supporting images.");
+        if (wordArchive && selectedImages.length > 0) throw new Error("DOCX images are read from the Word archive; do not select supporting images.");
         const selectedSettings = { ...settings };
         if (settings.comicPageIds !== undefined) {
           if (!Array.isArray(settings.comicPageIds) || settings.comicPageIds.length > DEFAULT_CONVERSION_LIMITS.maxNodes) throw new Error("Comic page IDs exceed the conversion review limit.");
@@ -104,7 +110,7 @@ export function startConversionJob(
         }
         if (finished) return;
         // Binary archives must reach the adapter without a text decoding pass.
-        const text = comicArchive ? "" : new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+        const text = comicArchive || wordArchive ? "" : new TextDecoder("utf-8", { fatal: true }).decode(bytes);
         const sourcePreview = text.slice(0, 64 * 1024);
         worker = createWorker();
         worker.onerror = () => finish(new Error("The conversion worker stopped unexpectedly. Retry or use the local CLI."));
@@ -115,8 +121,13 @@ export function startConversionJob(
           if (!(result?.archive instanceof Uint8Array) || result.report?.reportVersion !== "1.0") {
             finish(new Error("The conversion worker returned an incomplete result.")); return;
           }
+          if (wordArchive && (typeof data.sourcePreview !== "string" || data.sourcePreview.length > 64 * 1024 || typeof data.previewTruncated !== "boolean")) {
+            finish(new Error("The conversion worker returned an incomplete Word source preview.")); return;
+          }
           finish(undefined, {
-            result, sourceName: source.name, sourcePreview, previewTruncated: text.length > sourcePreview.length,
+            result, sourceName: source.name,
+            sourcePreview: wordArchive ? data.sourcePreview : sourcePreview,
+            previewTruncated: wordArchive ? data.previewTruncated : text.length > sourcePreview.length,
             ...(comicArchive ? { sourceFile: source, settings: selectedSettings } : {})
           });
         };

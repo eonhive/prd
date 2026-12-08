@@ -55,7 +55,7 @@ export function ConvertReview({
   const report = completed?.result.report;
   const comicArchive = report?.sourceFormat === "cbz";
   const comparison =
-    (report?.sourceFormat === "html" || report?.sourceFormat === "markdown") &&
+    (report?.sourceFormat === "html" || report?.sourceFormat === "markdown" || report?.sourceFormat === "docx") &&
     completed?.result.document.profile === "general-document";
   const reportBytes = useMemo(
     () =>

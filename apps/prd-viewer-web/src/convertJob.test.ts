@@ -9,6 +9,7 @@ import { readFile } from "node:fs/promises";
 import { convertInBrowser, convertMarkdownInBrowser, type BrowserConvertOptions } from "@eonhive/prd-converter/browser";
 import { getSourceSelectionError, startComicPageReviewJob, startComicReviewJob, startConversionJob, type ConversionWorker } from "./convertJob.js";
 import { readPrdArchive } from "@eonhive/prd-validator/container";
+import { convertWorkerRequest } from "./convertWorkerRequest.js";
 
 class TestWorker implements ConversionWorker {
   onmessage: ConversionWorker["onmessage"] = null;
@@ -22,8 +23,8 @@ const source = () => new File(["# Portable\n\nReadable text."], "source.md");
 function convertingWorker(): TestWorker {
   const worker = new TestWorker();
   worker.postMessage.mockImplementation((message) => {
-    void convertInBrowser(message as BrowserConvertOptions).then(
-      result => worker.onmessage?.({ data: { result } } as MessageEvent),
+    void convertWorkerRequest(message as BrowserConvertOptions).then(
+      response => worker.onmessage?.({ data: response } as MessageEvent),
       error => worker.onmessage?.({ data: { error: error.message } } as MessageEvent)
     );
   });
@@ -72,6 +73,37 @@ describe("conversion job", () => {
     expect(output.sourcePreview).toBe("");
     expect(output.previewTruncated).toBe(false);
     expect(output.result.report.warnings.some(issue => issue.code === "comic-page-order-reversed")).toBe(true);
+    expect(worker.terminate).toHaveBeenCalledOnce();
+  });
+
+  it("passes binary Word through the real worker request with source text and quality warnings", async () => {
+    const file = new File([new Uint8Array(await readFile("examples/conversion-docx/source.docx"))], "source.docx");
+    const output = await startConversionJob(file, [], { preserveSource: false }, convertingWorker).promise;
+    expect(output.result.report).toMatchObject({ sourceFormat: "docx", profile: "general-document", nodeCount: 12, sourcePreserved: false });
+    expect(output.sourcePreview.length).toBeGreaterThan(100);
+    expect(output.sourcePreview).not.toContain("<w:");
+    expect(output.previewTruncated).toBe(false);
+    expect(output.result.report.warnings.some(issue => issue.code === "docx-subset")).toBe(true);
+    expect(readPrdArchive(output.result.archive)["attachments/source.docx"]).toBeUndefined();
+  });
+
+  it("rejects separate Word images before reading bytes", async () => {
+    const read = vi.fn();
+    const file = { name: "source.docx", size: 1, arrayBuffer: read } as unknown as File;
+    const create = vi.fn(() => new TestWorker());
+    await expect(startConversionJob(file, [new File(["extra"], "extra.png")], {}, create).promise).rejects.toThrow("do not select supporting images");
+    expect(read).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it.each([undefined, "x".repeat(64 * 1024 + 1)])("rejects missing or unbounded Word preview metadata", async preview => {
+    const worker = new TestWorker();
+    worker.postMessage.mockImplementation(() => worker.onmessage?.({ data: {
+      result: { archive: new Uint8Array(), report: { reportVersion: "1.0" } },
+      sourcePreview: preview, previewTruncated: false,
+    } } as MessageEvent));
+    const file = new File(["ZIP"], "source.docx");
+    await expect(startConversionJob(file, [], {}, () => worker).promise).rejects.toThrow("incomplete Word source preview");
     expect(worker.terminate).toHaveBeenCalledOnce();
   });
   it("rejects separate CBZ resources before reading or creating a worker", async () => {

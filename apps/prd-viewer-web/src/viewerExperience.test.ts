@@ -86,7 +86,7 @@ describe("public experience markup", () => {
     expect(html).toContain("Files stay in this browser");
     expect(html).toContain("Convert to PRD");
     expect(html).toContain('aria-label="Document upload"');
-    expect(html).toContain('accept=".md,.markdown,.html,.htm,.cbz"');
+    expect(html).toContain('accept=".md,.markdown,.html,.htm,.docx,.cbz"');
     expect(html).toContain("Browse files");
     expect(html).toContain("Conversion options");
     expect(html).toContain('aria-label="Conversion result"');
@@ -150,7 +150,7 @@ describe("public experience markup", () => {
     expect(html).toContain("Reset changes");
     expect(html).toContain("downloads keep using the current package until it succeeds");
     expect(html).not.toContain("Convert the original CBZ again to enable comic review.");
-    expect(html).toContain("Browser support: HTML, Markdown and bounded CBZ comics.");
+    expect(html).toContain("Browser support: HTML, Markdown, DOCX and bounded CBZ comics.");
     expect(html).not.toContain("EPUB, CBZ, DOCX and PDF use");
   });
 

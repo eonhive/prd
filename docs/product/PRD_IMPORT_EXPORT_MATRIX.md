@@ -1,5 +1,5 @@
 # PRD_IMPORT_EXPORT_MATRIX.md
-_Last updated: November 25, 2026_
+_Last updated: December 7, 2026_
 _Status: Phase 5 import/export matrix baseline v0.3_
 
 ## 1. Purpose
@@ -35,7 +35,7 @@ acceptance; CBZ browser checks remain pending at the owner's request.
 | Markdown | `general-document` | First implementation lane | Supported v0.1 | Maps ATX headings, paragraphs, lists, blockquotes, and standalone local relative images to structured content. |
 | HTML | `general-document` | Phase 2 increment | Published subset | Static UTF-8 HTML semantics through `prd import html` (directory) or `prd convert` (archive); unsafe/unsupported content is omitted and reported. See the HTML conversion policy. |
 | CBZ | `comic` | Archive conversion increment | Published subset | Bounded ZIP raster pages through `prd convert`; natural path order, omitted metadata and generated alt text are reported. See the CBZ conversion policy. |
-| DOCX | `general-document` | Word body increment | Published subset | Bounded transitional Word body via `prd convert`: structural styles, simple lists/tables, bookmarks/links and declared raster images. Unsupported Word behavior is reported. |
+| DOCX | `general-document` | Word body increment | Published subset | Bounded transitional Word body via `prd convert`: structural styles, simple lists/tables, bookmarks/links and declared raster images. Unsupported Word behavior is reported. Repository browser DOCX support (PRD-059) awaits the next reviewed release. |
 | EPUB | `general-document` | Archive chapter increment | Published subset | Bounded reflowable UTF-8 XML subset through `prd convert`; spine sections, chapter links and declared raster assets. Navigation/layout/metadata losses are reported. See the EPUB policy. |
 | PDF | `general-document` | Text/page fallback increment | Published subset | Bounded text extraction into page sections and PNG fallback for textless pages via `prd convert`. Node 22.13+ and optional PDF.js/native canvas required; reading order is uncertain and no OCR is performed. |
 | Image folder | `comic` | Early visual-profile lane | Supported v0.1 | Maps ordered top-level image files to panels with generated manifest asset declarations. |
@@ -198,3 +198,7 @@ Shared `comicPageDescriptions` accepts bounded plain text for selected source pa
 ## 21. Quality diagnostic review — October 29, 2026
 
 Convert Web now exposes existing warning codes, conversion stages/source references and distinct package-validator severities/paths. Category and literal text filters search every report row before the 50-match display limit, with visible/matching/total counts and the unchanged full JSON download. No source format, public/report contract, package bytes or fidelity claim changes. See [quality-review policy](../architecture/PRD_CONVERT_QUALITY_REVIEW.md). Actual Markdown/HTML/CBZ report rendering and both-transport Viewer integration are automated evidence; fresh live filtering and earlier workspace acceptance remain open.
+
+## Browser DOCX increment — December 7, 2026
+
+Convert now accepts bounded `.docx` with its embedded images and reuses the existing Word adapter, semantic contracts, validator and packager. Split preview compares extracted supported Word body text with the generated PRD through the shared Viewer; warnings remain visible with the mobile Source/PRD toggle. Word pagination and unsupported parts are not reconstructed. No separate selected images, legacy `.doc`, Word execution or PDF browser import is added. See [DOCX browser policy](../architecture/PRD_CONVERT_DOCX.md#browser-docx-increment--december-7-2026) and [real browser-entry output](../../examples/conversion-web/docx/README.md). This repository increment awaits the normal Changesets release; the published converter `0.2.0` baseline is unchanged. PDF remains CLI-only and CBZ native browser acceptance remains pending.

@@ -15,6 +15,7 @@ import type { PrdGeneralDocumentRoot } from "@eonhive/prd-types";
 import { ConvertReview } from "./ConvertReview.js";
 import type { WebConversion } from "./convertJob.js";
 import * as opening from "./viewerPackageVerification.js";
+import { previewDocxSource } from "@eonhive/prd-converter/browser";
 
 let host: HTMLDivElement;
 let root: Root;
@@ -101,6 +102,28 @@ async function click(target: HTMLElement): Promise<void> {
 }
 
 describe("source and generated PRD comparison", () => {
+  it.each([false, true])("shows clearly labelled Word source text, the packaged result and warnings, narrow %s", async mobile => {
+    narrow = mobile;
+    const archive = new Uint8Array(readFileSync("examples/conversion-docx/converted.prd"));
+    const files = readPrdArchive(archive);
+    const source = await previewDocxSource({ source: { name: "source.docx", bytes: new Uint8Array(readFileSync("examples/conversion-docx/source.docx")) } });
+    const value: WebConversion = {
+      result: { archive, document: JSON.parse(new TextDecoder().decode(files["content/root.json"])),
+        report: JSON.parse(new TextDecoder().decode(files["attachments/conversion-quality.json"])) },
+      sourceName: "source.docx", sourcePreview: source.text, previewTruncated: source.truncated,
+    };
+    await render(value);
+    if (mobile) await click(button("Source"));
+    expect(host.textContent).toContain("Extracted Word source text");
+    expect(host.textContent).toContain("Word page layout is not shown");
+    expect(element("pre").textContent).toBe(source.text);
+    expect(element(".convert-diagnostics").closest("[hidden]")).toBeNull();
+    expect(host.textContent).toContain("docx-subset");
+    if (mobile) await click(button("PRD preview"));
+    expect(element(".structured-document-title").textContent).toBe(value.result.document.title);
+    expect(element<HTMLImageElement>(".structured-document img").src).toMatch(/^blob:/);
+  });
+
   it.each(["html", "markdown"] as const)("renders %s from the exact archive with local images and complete report downloads", async format => {
     const value = completed(format);
     const archiveBefore = Buffer.from(value.result.archive);
